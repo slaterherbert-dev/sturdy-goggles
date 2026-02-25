@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Finance Budget Wizard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card-bg: #ffffff;
+      --primary: #00B89F;
+      --primary-hover: #009B85;
+      --primary-light: rgba(0, 184, 159, 0.12);
+      --text: #1a1d21;
+      --text-muted: #6b7280;
+      --border: #e8eaed;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 1rem;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .app-header {
+      margin-bottom: 1.5rem;
+    }
+
+    .app-header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 0 0 0.5rem 0;
+      color: var(--text);
+    }
+
+    .app-header .subtitle {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .progress-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-bar .segment {
+      flex: 1;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      transition: background 0.2s;
+    }
+
+    .progress-bar .segment.filled {
+      background: var(--primary);
+    }
+
+    .step {
+      display: none;
+      margin-bottom: 1.5rem;
+    }
+
+    .step.active {
+      display: block;
+    }
+
+    .step-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin: 0 0 0.25rem 0;
+      color: var(--text);
+    }
+
+    .step-instructions {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin: 0 0 1.25rem 0;
+      line-height: 1.5;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 1rem;
+    }
+
+    .card-title .icon {
+      width: 18px;
+      height: 18px;
+      opacity: 0.7;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group:last-child { margin-bottom: 0; }
+
+    .form-group label {
+      display: block;
+      font-weight: 500;
+      font-size: 0.875rem;
+      margin-bottom: 0.35rem;
+      color: var(--text);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.65rem 0.875rem;
+      font-size: 1rem;
+      font-family: inherit;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--card-bg);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      cursor: pointer;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .radio-option:hover {
+      background: var(--bg);
+    }
+
+    .radio-option:has(input:checked) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .radio-option input {
+      width: auto;
+      margin: 0;
+    }
+
+    .conditional-inputs {
+      margin-top: 1rem;
+      padding: 1rem;
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--primary);
+    }
+
+    .total-card {
+      background: linear-gradient(135deg, var(--primary) 0%, #00A090 100%);
+      color: white;
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin: 1rem 0;
+    }
+
+    .total-card .label {
+      font-size: 0.8125rem;
+      opacity: 0.9;
+      margin-bottom: 0.25rem;
+    }
+
+    .total-card .amount {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .output-box {
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.25rem;
+      margin: 1rem 0;
+    }
+
+    .output-box .label {
+      font-weight: 400;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+
+    .output-box .amount {
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--text);
+    }
+
+    .helper-text {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+    }
+
+    .nav-buttons button {
+      flex: 1;
+      padding: 0.875rem 1.25rem;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: inherit;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .nav-buttons button:active {
+      transform: scale(0.98);
+    }
+
+    #back {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    #back:hover {
+      background: var(--bg);
+    }
+
+    #back.hidden {
+      display: none;
+    }
+
+    #next {
+      background: var(--primary);
+      color: white;
+    }
+
+    #next:hover {
+      background: var(--primary-hover);
+    }
+
+    .validation-error {
+      color: var(--danger);
+      font-size: 0.875rem;
+      margin-top: 0.5rem;
+    }
+
+    .summary-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 1rem 0;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    .summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.875rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+
+    .summary-row .category {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9375rem;
+      color: var(--text);
+    }
+
+    .summary-row .category .icon {
+      width: 20px;
+      height: 20px;
+      opacity: 0.6;
+    }
+
+    .summary-row .value {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .summary-row.total-row {
+      background: var(--bg);
+      font-weight: 700;
+    }
+
+    .summary-row.total-row .value {
+      font-size: 1.125rem;
+    }
+
+    .status-card {
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin: 1rem 0;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .status-surplus {
+      background: rgba(5, 150, 105, 0.12);
+      color: var(--success);
+    }
+
+    .status-balanced {
+      background: rgba(217, 119, 6, 0.12);
+      color: var(--warning);
+    }
+
+    .status-deficit {
+      background: rgba(220, 38, 38, 0.12);
+      color: var(--danger);
+    }
+
+    .tax-assumptions {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+
+    @media (min-width: 480px) {
+      body { padding: 1.5rem; }
+      .container { max-width: 440px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <h1>Budget Planner</h1>
+      <p class="subtitle">Plan your monthly budget</p>
+    </header>
+
+    <div class="progress-bar" id="progressBar" aria-label="Progress">
+      <div class="segment" data-step="1"></div>
+      <div class="segment" data-step="2"></div>
+      <div class="segment" data-step="3"></div>
+      <div class="segment" data-step="4"></div>
+      <div class="segment" data-step="5"></div>
+      <div class="segment" data-step="6"></div>
+      <div class="segment" data-step="7"></div>
+    </div>
+
+    <main class="steps">
+      <!-- Part 1: Income & Housing Choice -->
+      <section data-step="1" class="step active" id="step1">
+        <h2 class="step-title">Income & Housing</h2>
+        <p class="step-instructions">Review your estimated income after taxes, then choose whether you would rent or buy a home.</p>
+
+        <div class="card">
+          <div class="card-title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+            Income
+          </div>
+          <div class="output-box">
+            <div class="label">Starting annual salary</div>
+            <div class="amount">$52,859</div>
+            <div class="tax-assumptions">Federal (2024 brackets), State (5%), Standard deduction $14,600</div>
+            <div style="margin-top: 1rem;"><span class="label">Estimated tax </span><span id="taxAmount">$0</span></div>
+            <div><span class="label">Net annual </span><span id="netAnnual">$0</span></div>
+          </div>
+          <div class="total-card" style="margin-bottom: 0;">
+            <div class="label">Take-home (monthly)</div>
+            <div class="amount" id="netMonthly">$0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Housing Choice
+          </div>
+          <div class="form-group">
+            <label>Rent or Buy?</label>
+            <div class="radio-group">
+              <label class="radio-option">
+                <input type="radio" name="housingChoice" value="rent">
+                Rent
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="housingChoice" value="buy">
+                Buy
+              </label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="housingReason">Explain your reasoning (required)</label>
+            <textarea id="housingReason" placeholder="Why did you choose to rent or buy?"></textarea>
+          </div>
+        </div>
+        <div id="step1Error" class="validation-error"></div>
+      </section>
+
+      <!-- Part 2: Housing Cost Comparison -->
+      <section data-step="2" class="step" id="step2">
+        <h2 class="step-title">Housing Costs</h2>
+        <p class="step-instructions" id="step2Instructions">Enter your housing costs below.</p>
+
+        <div class="card housing-option" id="housingRent">
+          <div class="card-title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Rent
+          </div>
+          <div class="form-group">
+            <label for="rent">Monthly rent ($)</label>
+            <input type="number" id="rent" min="0" step="50" placeholder="e.g. 1200">
+          </div>
+          <div class="form-group">
+            <label for="utilities">Monthly utilities ($)</label>
+            <input type="number" id="utilities" min="0" step="10" placeholder="e.g. 150">
+          </div>
+        </div>
+
+        <div class="card housing-option" id="housingBuy" style="display: none;">
+          <div class="card-title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Buy
+          </div>
+          <div class="form-group">
+            <label for="homePrice">Home price ($)</label>
+            <input type="number" id="homePrice" min="0" step="1000" placeholder="e.g. 250000">
+          </div>
+          <div class="form-group">
+            <label for="interestRate">Interest rate (%)</label>
+            <input type="number" id="interestRate" min="0" max="20" step="0.1" placeholder="e.g. 6.5">
+          </div>
+          <div class="form-group">
+            <label for="downPaymentPct">Down payment (%)</label>
+            <input type="number" id="downPaymentPct" min="0" max="100" step="1" placeholder="e.g. 20">
+          </div>
+          <div class="form-group">
+            <label for="hoa">Monthly HOA ($)</label>
+            <input type="number" id="hoa" min="0" step="25" placeholder="e.g. 0">
+          </div>
+        </div>
+
+        <div class="total-card">
+          <div class="label">Monthly housing cost</div>
+          <div class="amount" id="housingMonthlyCost">$0</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Reflection</div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="housingCompare">How does this compare to what you expected?</label>
+            <textarea id="housingCompare" placeholder="Share your thoughts..."></textarea>
+          </div>
+        </div>
+        <div id="step2Error" class="validation-error"></div>
+      </section>
+
+      <!-- Part 3: Transportation -->
+      <section data-step="3" class="step" id="step3">
+        <h2 class="step-title">Transportation</h2>
+        <p class="step-instructions">Choose your transportation option and enter the relevant costs.</p>
+
+        <div class="card">
+          <div class="card-title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+            Transportation
+          </div>
+          <div class="form-group">
+            <label>Choose option</label>
+            <div class="radio-group">
+              <label class="radio-option">
+                <input type="radio" name="transportChoice" value="uber">
+                Uber everywhere
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="transportChoice" value="used">
+                Buy used car
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="transportChoice" value="new">
+                Buy new car
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="transportChoice" value="lease">
+                Lease car
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="transportChoice" value="bus">
+                Bus pass
+              </label>
+            </div>
+          </div>
+
+          <div id="transportUber" class="transport-option conditional-inputs" style="display: none;">
+            <div class="form-group">
+              <label for="uberMonthly">Monthly Uber estimate ($)</label>
+              <input type="number" id="uberMonthly" min="0" step="25" placeholder="e.g. 300">
+            </div>
+          </div>
+
+          <div id="transportCar" class="transport-option conditional-inputs" style="display: none;">
+            <div class="form-group">
+              <label for="carPayment">Monthly payment ($)</label>
+              <input type="number" id="carPayment" min="0" step="50" placeholder="e.g. 350">
+            </div>
+            <div class="form-group">
+              <label for="carInsurance">Monthly insurance estimate ($)</label>
+              <input type="number" id="carInsurance" min="0" step="25" placeholder="e.g. 150">
+            </div>
+            <div class="form-group">
+              <label for="carGas">Monthly gas estimate ($)</label>
+              <input type="number" id="carGas" min="0" step="25" placeholder="e.g. 120">
+            </div>
+          </div>
+
+          <div id="transportBus" class="transport-option conditional-inputs" style="display: none;">
+            <div class="form-group">
+              <label for="busMonthly">Monthly bus pass cost ($)</label>
+              <input type="number" id="busMonthly" min="0" step="10" placeholder="e.g. 75">
+            </div>
+          </div>
+        </div>
+
+        <div class="total-card">
+          <div class="label">Total monthly transportation</div>
+          <div class="amount" id="transportMonthlyCost">$0</div>
+        </div>
+        <div id="step3Error" class="validation-error"></div>
+      </section>
+
+      <!-- Part 4: Insurance -->
+      <section data-step="4" class="step" id="step4">
+        <h2 class="step-title">Insurance</h2>
+        <p class="step-instructions">Enter your monthly insurance costs. Some options depend on your housing and transportation choices.</p>
+
+        <div class="card">
+          <div class="card-title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Insurance
+          </div>
+          <div id="insuranceRenters" class="insurance-option">
+            <div class="form-group">
+              <label for="rentersInsurance">Renters insurance ($/month)</label>
+              <input type="number" id="rentersInsurance" min="0" step="5" placeholder="e.g. 15">
+            </div>
+          </div>
+
+          <div id="insuranceHomeowners" class="insurance-option" style="display: none;">
+            <div class="form-group">
+              <label for="homeownersInsurance">Homeowners insurance ($/month)</label>
+              <input type="number" id="homeownersInsurance" min="0" step="25" placeholder="e.g. 150">
+            </div>
+          </div>
+
+          <div id="insuranceAuto" class="insurance-option">
+            <div class="form-group">
+              <label for="autoInsurance">Auto insurance ($/month)</label>
+              <input type="number" id="autoInsurance" min="0" step="25" placeholder="e.g. 120">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="healthInsurance">Health insurance ($/month)</label>
+            <input type="number" id="healthInsurance" min="0" step="25" placeholder="e.g. 200">
+          </div>
+        </div>
+
+        <div class="total-card">
+          <div class="label">Total monthly insurance</div>
+          <div class="amount" id="insuranceTotal">$0</div>
+        </div>
+        <div id="step4Error" class="validation-error"></div>
+      </section>
+
+      <!-- Part 5: Retirement Savings -->
+      <section data-step="5" class="step" id="step5">
+        <h2 class="step-title">Retirement Savings</h2>
+        <p class="step-instructions">Choose a retirement account type and how much you'll contribute each month.</p>
+
+        <div class="card">
+          <div class="card-title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            Retirement
+          </div>
+          <div class="form-group">
+            <label>Account type</label>
+            <div class="radio-group">
+              <label class="radio-option">
+                <input type="radio" name="retirementChoice" value="401k">
+                401(k)
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="retirementChoice" value="traditional">
+                Traditional IRA
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="retirementChoice" value="roth">
+                Roth IRA
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Contribution type</label>
+            <div class="radio-group">
+              <label class="radio-option">
+                <input type="radio" name="retirementType" value="pct" checked>
+                Percentage of income
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="retirementType" value="dollar">
+                Dollar amount
+              </label>
+            </div>
+          </div>
+
+          <div id="retirementPct" class="form-group">
+            <label for="retirementPctInput">Contribution (%)</label>
+            <input type="number" id="retirementPctInput" min="0" max="100" step="0.5" placeholder="e.g. 10">
+          </div>
+
+          <div id="retirementDollar" class="form-group" style="display: none;">
+            <label for="retirementDollarInput">Monthly contribution ($)</label>
+            <input type="number" id="retirementDollarInput" min="0" step="25" placeholder="e.g. 300">
+          </div>
+        </div>
+
+        <div class="total-card">
+          <div class="label">Monthly retirement savings</div>
+          <div class="amount" id="retirementAmount">$0</div>
+        </div>
+        <div id="step5Error" class="validation-error"></div>
+      </section>
+
+      <!-- Part 6: Additional Expenses -->
+      <section data-step="6" class="step" id="step6">
+        <h2 class="step-title">Additional Expenses</h2>
+        <p class="step-instructions">Estimate your monthly spending in these categories. Enter 0 if not applicable.</p>
+
+        <div class="card">
+          <div class="card-title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+            Food & More
+          </div>
+          <div class="form-group">
+            <label for="food">Food ($/month)</label>
+            <input type="number" id="food" min="0" step="25" placeholder="e.g. 400">
+          </div>
+          <div class="form-group">
+            <label for="gas">Gas ($/month)</label>
+            <input type="number" id="gas" min="0" step="25" placeholder="e.g. 100">
+          </div>
+          <div class="form-group">
+            <label for="entertainment">Entertainment ($/month)</label>
+            <input type="number" id="entertainment" min="0" step="25" placeholder="e.g. 150">
+          </div>
+          <div class="form-group">
+            <label for="emergencySavings">Emergency savings ($/month)</label>
+            <input type="number" id="emergencySavings" min="0" step="25" placeholder="e.g. 100">
+          </div>
+        </div>
+
+        <div class="total-card">
+          <div class="label">Total additional expenses</div>
+          <div class="amount" id="expensesTotal">$0</div>
+        </div>
+        <div id="step6Error" class="validation-error"></div>
+      </section>
+
+      <!-- Part 7: Final Budget Summary -->
+      <section data-step="7" class="step" id="step7">
+        <h2 class="step-title">Budget Summary</h2>
+        <p class="step-instructions">Review your complete monthly budget. Is your income enough to cover your expenses?</p>
+
+        <div class="summary-card">
+          <div class="summary-row">
+            <span class="category">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+              Net monthly income
+            </span>
+            <span class="value" id="summaryIncome">$0</span>
+          </div>
+          <div class="summary-row">
+            <span class="category">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              Housing
+            </span>
+            <span class="value" id="summaryHousing">$0</span>
+          </div>
+          <div class="summary-row">
+            <span class="category">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+              Transportation
+            </span>
+            <span class="value" id="summaryTransport">$0</span>
+          </div>
+          <div class="summary-row">
+            <span class="category">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Insurance
+            </span>
+            <span class="value" id="summaryInsurance">$0</span>
+          </div>
+          <div class="summary-row">
+            <span class="category">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              Retirement savings
+            </span>
+            <span class="value" id="summaryRetirement">$0</span>
+          </div>
+          <div class="summary-row">
+            <span class="category">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/></svg>
+              Additional expenses
+            </span>
+            <span class="value" id="summaryExpenses">$0</span>
+          </div>
+          <div class="summary-row total-row">
+            <span class="category">Total monthly expenses</span>
+            <span class="value" id="summaryTotalExpenses">$0</span>
+          </div>
+          <div class="summary-row total-row">
+            <span class="category" id="summaryStatusLabel">Remaining</span>
+            <span class="value" id="summaryRemaining">$0</span>
+          </div>
+        </div>
+
+        <div id="budgetStatus" class="status-card"></div>
+
+        <div class="card">
+          <div class="card-title">Reflection</div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="finalReflection">What did you learn from this budget exercise?</label>
+            <textarea id="finalReflection" placeholder="Share your thoughts..."></textarea>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="nav-buttons">
+      <button type="button" id="back">Back</button>
+      <button type="button" id="next">Next</button>
+    </nav>
+  </div>
+
+  <script>
+    // ========== 1. State & Config ==========
+    const appState = {
+      currentStep: 1,
+      income: { grossAnnual: 52859, netAnnual: 0, netMonthly: 0, taxAmount: 0 },
+      housing: {
+        choice: null,
+        rent: 0,
+        utilities: 0,
+        homePrice: 0,
+        interestRate: 0,
+        downPaymentPct: 0,
+        hoa: 0,
+        monthlyCost: 0
+      },
+      transportation: {
+        choice: null,
+        uberMonthly: 0,
+        carPayment: 0,
+        carInsurance: 0,
+        carGas: 0,
+        busMonthly: 0,
+        monthlyCost: 0
+      },
+      insurance: {
+        rentersOrHomeowners: 0,
+        auto: 0,
+        health: 0,
+        total: 0
+      },
+      retirement: { choice: null, type: 'pct', pct: 0, dollar: 0, amount: 0 },
+      expenses: { food: 0, gas: 0, entertainment: 0, emergencySavings: 0, total: 0 },
+      reflections: { housingReason: '', housingCompare: '', final: '' }
+    };
+
+    const STANDARD_DEDUCTION = 14600;
+    const STATE_TAX_RATE = 0.05;
+
+    // ========== 2. Tax Calculation ==========
+    function calculateTax(gross) {
+      const taxable = Math.max(0, gross - STANDARD_DEDUCTION);
+      let federal = 0;
+      if (taxable <= 11600) federal = taxable * 0.10;
+      else if (taxable <= 47150) federal = 1160 + (taxable - 11600) * 0.12;
+      else if (taxable <= 100525) federal = 5426 + (taxable - 47150) * 0.22;
+      else federal = 17168.50 + (taxable - 100525) * 0.24;
+      const state = gross * STATE_TAX_RATE;
+      return { federal, state, total: federal + state };
+    }
+
+    // ========== 3. Mortgage Calculation ==========
+    function calculateMortgage(principal, annualRate, years = 30) {
+      if (principal <= 0 || annualRate < 0) return 0;
+      const r = annualRate / 100 / 12;
+      const n = years * 12;
+      if (r === 0) return principal / n;
+      return principal * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+    }
+
+    // ========== 4. Step Validation ==========
+    function validateStep1() {
+      const choice = document.querySelector('input[name="housingChoice"]:checked');
+      const reason = document.getElementById('housingReason').value.trim();
+      if (!choice) return { valid: false, message: 'Please choose Rent or Buy.' };
+      if (!reason) return { valid: false, message: 'Please explain your reasoning.' };
+      return { valid: true };
+    }
+
+    function validateStep2() {
+      const choice = appState.housing.choice;
+      if (choice === 'rent') {
+        const rent = parseFloat(document.getElementById('rent').value) || 0;
+        const utilities = parseFloat(document.getElementById('utilities').value) || 0;
+        if (rent <= 0) return { valid: false, message: 'Please enter your monthly rent.' };
+        return { valid: true };
+      } else {
+        const homePrice = parseFloat(document.getElementById('homePrice').value) || 0;
+        const interestRate = parseFloat(document.getElementById('interestRate').value);
+        const downPaymentPct = parseFloat(document.getElementById('downPaymentPct').value);
+        const hoa = parseFloat(document.getElementById('hoa').value) || 0;
+        if (homePrice <= 0) return { valid: false, message: 'Please enter the home price.' };
+        if (isNaN(interestRate) || interestRate < 0) return { valid: false, message: 'Please enter a valid interest rate.' };
+        if (isNaN(downPaymentPct) || downPaymentPct < 0) return { valid: false, message: 'Please enter a valid down payment percentage.' };
+        return { valid: true };
+      }
+    }
+
+    function validateStep3() {
+      const choice = document.querySelector('input[name="transportChoice"]:checked');
+      if (!choice) return { valid: false, message: 'Please choose a transportation option.' };
+      const v = choice.value;
+      if (v === 'uber') {
+        const val = parseFloat(document.getElementById('uberMonthly').value);
+        if (isNaN(val) || val < 0) return { valid: false, message: 'Please enter your monthly Uber estimate.' };
+      } else if (v === 'bus') {
+        const val = parseFloat(document.getElementById('busMonthly').value);
+        if (isNaN(val) || val < 0) return { valid: false, message: 'Please enter your monthly bus pass cost.' };
+      } else {
+        const payment = parseFloat(document.getElementById('carPayment').value) || 0;
+        const insurance = parseFloat(document.getElementById('carInsurance').value) || 0;
+        const gas = parseFloat(document.getElementById('carGas').value) || 0;
+        if (payment < 0 || insurance < 0 || gas < 0) return { valid: false, message: 'Please enter valid amounts for payment, insurance, and gas.' };
+      }
+      return { valid: true };
+    }
+
+    function validateStep4() {
+      const choice = appState.housing.choice;
+      const transportChoice = appState.transportation.choice;
+      const needsAuto = transportChoice && !['uber', 'bus'].includes(transportChoice);
+
+      if (choice === 'rent') {
+        const renters = parseFloat(document.getElementById('rentersInsurance').value);
+        if (isNaN(renters) || renters < 0) return { valid: false, message: 'Please enter renters insurance (use 0 if none).' };
+      } else {
+        const homeowners = parseFloat(document.getElementById('homeownersInsurance').value);
+        if (isNaN(homeowners) || homeowners < 0) return { valid: false, message: 'Please enter homeowners insurance (use 0 if none).' };
+      }
+
+      if (needsAuto) {
+        const auto = parseFloat(document.getElementById('autoInsurance').value);
+        if (isNaN(auto) || auto < 0) return { valid: false, message: 'Please enter auto insurance (use 0 if none).' };
+      }
+
+      const health = parseFloat(document.getElementById('healthInsurance').value);
+      if (isNaN(health) || health < 0) return { valid: false, message: 'Please enter health insurance (use 0 if none).' };
+      return { valid: true };
+    }
+
+    function validateStep5() {
+      const choice = document.querySelector('input[name="retirementChoice"]:checked');
+      if (!choice) return { valid: false, message: 'Please choose a retirement account type.' };
+      const type = document.querySelector('input[name="retirementType"]:checked').value;
+      if (type === 'pct') {
+        const pct = parseFloat(document.getElementById('retirementPctInput').value);
+        if (isNaN(pct) || pct < 0) return { valid: false, message: 'Please enter a contribution percentage.' };
+      } else {
+        const dollar = parseFloat(document.getElementById('retirementDollarInput').value);
+        if (isNaN(dollar) || dollar < 0) return { valid: false, message: 'Please enter a monthly contribution amount.' };
+      }
+      return { valid: true };
+    }
+
+    function validateStep6() {
+      const food = parseFloat(document.getElementById('food').value);
+      const gas = parseFloat(document.getElementById('gas').value);
+      const entertainment = parseFloat(document.getElementById('entertainment').value);
+      const emergencySavings = parseFloat(document.getElementById('emergencySavings').value);
+      if ([food, gas, entertainment, emergencySavings].some(v => isNaN(v) || v < 0)) {
+        return { valid: false, message: 'Please enter all four values (use 0 if not applicable).' };
+      }
+      return { valid: true };
+    }
+
+    // ========== 5. Sync State from UI ==========
+    function syncStateFromUI() {
+      // Step 1
+      const housingChoice = document.querySelector('input[name="housingChoice"]:checked');
+      if (housingChoice) appState.housing.choice = housingChoice.value;
+      appState.reflections.housingReason = document.getElementById('housingReason').value;
+
+      // Step 2
+      if (appState.housing.choice === 'rent') {
+        appState.housing.rent = parseFloat(document.getElementById('rent').value) || 0;
+        appState.housing.utilities = parseFloat(document.getElementById('utilities').value) || 0;
+        appState.housing.monthlyCost = appState.housing.rent + appState.housing.utilities;
+      } else {
+        const homePrice = parseFloat(document.getElementById('homePrice').value) || 0;
+        const interestRate = parseFloat(document.getElementById('interestRate').value) || 0;
+        const downPct = parseFloat(document.getElementById('downPaymentPct').value) || 0;
+        const loanAmount = homePrice * (1 - downPct / 100);
+        appState.housing.homePrice = homePrice;
+        appState.housing.interestRate = interestRate;
+        appState.housing.downPaymentPct = downPct;
+        appState.housing.hoa = parseFloat(document.getElementById('hoa').value) || 0;
+        appState.housing.monthlyCost = calculateMortgage(loanAmount, interestRate) + appState.housing.hoa;
+      }
+      appState.reflections.housingCompare = document.getElementById('housingCompare').value;
+
+      // Step 3
+      const transportChoice = document.querySelector('input[name="transportChoice"]:checked');
+      if (transportChoice) appState.transportation.choice = transportChoice.value;
+      const tc = appState.transportation.choice;
+      if (tc === 'uber') {
+        appState.transportation.uberMonthly = parseFloat(document.getElementById('uberMonthly').value) || 0;
+        appState.transportation.monthlyCost = appState.transportation.uberMonthly;
+      } else if (tc === 'bus') {
+        appState.transportation.busMonthly = parseFloat(document.getElementById('busMonthly').value) || 0;
+        appState.transportation.monthlyCost = appState.transportation.busMonthly;
+      } else if (['used', 'new', 'lease'].includes(tc)) {
+        appState.transportation.carPayment = parseFloat(document.getElementById('carPayment').value) || 0;
+        appState.transportation.carInsurance = parseFloat(document.getElementById('carInsurance').value) || 0;
+        appState.transportation.carGas = parseFloat(document.getElementById('carGas').value) || 0;
+        appState.transportation.monthlyCost = appState.transportation.carPayment + appState.transportation.carInsurance + appState.transportation.carGas;
+      }
+
+      // Step 4
+      if (appState.housing.choice === 'rent') {
+        appState.insurance.rentersOrHomeowners = parseFloat(document.getElementById('rentersInsurance').value) || 0;
+      } else {
+        appState.insurance.rentersOrHomeowners = parseFloat(document.getElementById('homeownersInsurance').value) || 0;
+      }
+      appState.insurance.auto = parseFloat(document.getElementById('autoInsurance').value) || 0;
+      appState.insurance.health = parseFloat(document.getElementById('healthInsurance').value) || 0;
+      const needsAuto = tc && !['uber', 'bus'].includes(tc);
+      appState.insurance.total = appState.insurance.rentersOrHomeowners +
+        (needsAuto ? appState.insurance.auto : 0) +
+        appState.insurance.health;
+
+      // Step 5
+      const retirementChoice = document.querySelector('input[name="retirementChoice"]:checked');
+      if (retirementChoice) appState.retirement.choice = retirementChoice.value;
+      const retType = document.querySelector('input[name="retirementType"]:checked')?.value || 'pct';
+      appState.retirement.type = retType;
+      if (retType === 'pct') {
+        appState.retirement.pct = parseFloat(document.getElementById('retirementPctInput').value) || 0;
+        appState.retirement.amount = appState.income.netMonthly * (appState.retirement.pct / 100);
+      } else {
+        appState.retirement.dollar = parseFloat(document.getElementById('retirementDollarInput').value) || 0;
+        appState.retirement.amount = appState.retirement.dollar;
+      }
+
+      // Step 6
+      appState.expenses.food = parseFloat(document.getElementById('food').value) || 0;
+      appState.expenses.gas = parseFloat(document.getElementById('gas').value) || 0;
+      appState.expenses.entertainment = parseFloat(document.getElementById('entertainment').value) || 0;
+      appState.expenses.emergencySavings = parseFloat(document.getElementById('emergencySavings').value) || 0;
+      appState.expenses.total = appState.expenses.food + appState.expenses.gas + appState.expenses.entertainment + appState.expenses.emergencySavings;
+
+      // Step 7
+      appState.reflections.final = document.getElementById('finalReflection').value;
+    }
+
+    // ========== 6. UI Updates ==========
+    function formatCurrency(n) {
+      return '$' + (Math.round(n * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function updateStep1Display() {
+      const tax = calculateTax(appState.income.grossAnnual);
+      appState.income.taxAmount = tax.total;
+      appState.income.netAnnual = appState.income.grossAnnual - tax.total;
+      appState.income.netMonthly = appState.income.netAnnual / 12;
+
+      document.getElementById('taxAmount').textContent = formatCurrency(tax.total);
+      document.getElementById('netAnnual').textContent = formatCurrency(appState.income.netAnnual);
+      document.getElementById('netMonthly').textContent = formatCurrency(appState.income.netMonthly);
+    }
+
+    function updateStep2Display() {
+      document.getElementById('housingMonthlyCost').textContent = formatCurrency(appState.housing.monthlyCost);
+    }
+
+    function updateStep3Display() {
+      document.getElementById('transportMonthlyCost').textContent = formatCurrency(appState.transportation.monthlyCost);
+    }
+
+    function updateStep4Display() {
+      document.getElementById('insuranceTotal').textContent = formatCurrency(appState.insurance.total);
+    }
+
+    function updateStep5Display() {
+      document.getElementById('retirementAmount').textContent = formatCurrency(appState.retirement.amount);
+    }
+
+    function updateStep6Display() {
+      document.getElementById('expensesTotal').textContent = formatCurrency(appState.expenses.total);
+    }
+
+    function updateStep7Display() {
+      syncStateFromUI();
+      const income = appState.income.netMonthly;
+      const housing = appState.housing.monthlyCost;
+      const transport = appState.transportation.monthlyCost;
+      const insurance = appState.insurance.total;
+      const retirement = appState.retirement.amount;
+      const expenses = appState.expenses.total;
+      const totalExpenses = housing + transport + insurance + retirement + expenses;
+      const remaining = income - totalExpenses;
+
+      document.getElementById('summaryIncome').textContent = formatCurrency(income);
+      document.getElementById('summaryHousing').textContent = formatCurrency(housing);
+      document.getElementById('summaryTransport').textContent = formatCurrency(transport);
+      document.getElementById('summaryInsurance').textContent = formatCurrency(insurance);
+      document.getElementById('summaryRetirement').textContent = formatCurrency(retirement);
+      document.getElementById('summaryExpenses').textContent = formatCurrency(expenses);
+      document.getElementById('summaryTotalExpenses').textContent = formatCurrency(totalExpenses);
+      document.getElementById('summaryRemaining').textContent = formatCurrency(remaining);
+
+      const statusEl = document.getElementById('budgetStatus');
+      statusEl.className = 'status-card';
+      const closeThreshold = 100;
+      if (remaining > closeThreshold) {
+        statusEl.textContent = 'Under budget: You have ' + formatCurrency(remaining) + ' left each month.';
+        statusEl.classList.add('status-surplus');
+      } else if (remaining > 0) {
+        statusEl.textContent = 'Close to budget: You have ' + formatCurrency(remaining) + ' left.';
+        statusEl.classList.add('status-balanced');
+      } else if (Math.abs(remaining) < 1) {
+        statusEl.textContent = 'On budget: Your income matches your expenses.';
+        statusEl.classList.add('status-balanced');
+      } else {
+        statusEl.textContent = 'Over budget: You\'re short ' + formatCurrency(-remaining) + ' per month.';
+        statusEl.classList.add('status-deficit');
+      }
+    }
+
+    function showStep(n) {
+      appState.currentStep = n;
+      document.querySelectorAll('.step').forEach((s, i) => {
+        s.classList.toggle('active', i + 1 === n);
+      });
+      document.querySelectorAll('.progress-bar .segment').forEach((seg, i) => {
+        seg.classList.toggle('filled', i < n);
+      });
+      document.getElementById('back').classList.toggle('hidden', n === 1);
+      document.getElementById('next').textContent = n === 7 ? 'Finish' : 'Next';
+
+      document.querySelectorAll('.validation-error').forEach(el => { el.textContent = ''; });
+
+      // Restore state to inputs when showing a step
+      if (n === 1) {
+        document.getElementById('housingReason').value = appState.reflections.housingReason;
+        if (appState.housing.choice) {
+          const radio = document.querySelector('input[name="housingChoice"][value="' + appState.housing.choice + '"]');
+          if (radio) radio.checked = true;
+        }
+        updateStep1Display();
+      } else if (n === 2) {
+        if (appState.housing.choice === 'rent') {
+          document.getElementById('housingRent').style.display = 'block';
+          document.getElementById('housingBuy').style.display = 'none';
+          document.getElementById('rent').value = appState.housing.rent || '';
+          document.getElementById('utilities').value = appState.housing.utilities || '';
+        } else {
+          document.getElementById('housingRent').style.display = 'none';
+          document.getElementById('housingBuy').style.display = 'block';
+          document.getElementById('homePrice').value = appState.housing.homePrice || '';
+          document.getElementById('interestRate').value = appState.housing.interestRate || '';
+          document.getElementById('downPaymentPct').value = appState.housing.downPaymentPct || '';
+          document.getElementById('hoa').value = appState.housing.hoa || '';
+        }
+        document.getElementById('housingCompare').value = appState.reflections.housingCompare;
+        syncStateFromUI();
+        updateStep2Display();
+      } else if (n === 3) {
+        if (appState.transportation.choice) {
+          const radio = document.querySelector('input[name="transportChoice"][value="' + appState.transportation.choice + '"]');
+          if (radio) radio.checked = true;
+        }
+        toggleTransportInputs();
+        document.getElementById('uberMonthly').value = appState.transportation.uberMonthly || '';
+        document.getElementById('carPayment').value = appState.transportation.carPayment || '';
+        document.getElementById('carInsurance').value = appState.transportation.carInsurance || '';
+        document.getElementById('carGas').value = appState.transportation.carGas || '';
+        document.getElementById('busMonthly').value = appState.transportation.busMonthly || '';
+        syncStateFromUI();
+        updateStep3Display();
+      } else if (n === 4) {
+        if (appState.housing.choice === 'rent') {
+          document.getElementById('insuranceRenters').style.display = 'block';
+          document.getElementById('insuranceHomeowners').style.display = 'none';
+          document.getElementById('rentersInsurance').value = appState.insurance.rentersOrHomeowners || '';
+        } else {
+          document.getElementById('insuranceRenters').style.display = 'none';
+          document.getElementById('insuranceHomeowners').style.display = 'block';
+          document.getElementById('homeownersInsurance').value = appState.insurance.rentersOrHomeowners || '';
+        }
+        const needsAuto = appState.transportation.choice && !['uber', 'bus'].includes(appState.transportation.choice);
+        document.getElementById('insuranceAuto').style.display = needsAuto ? 'block' : 'none';
+        document.getElementById('autoInsurance').value = appState.insurance.auto || '';
+        document.getElementById('healthInsurance').value = appState.insurance.health || '';
+        syncStateFromUI();
+        updateStep4Display();
+      } else if (n === 5) {
+        if (appState.retirement.choice) {
+          const radio = document.querySelector('input[name="retirementChoice"][value="' + appState.retirement.choice + '"]');
+          if (radio) radio.checked = true;
+        }
+        const retType = appState.retirement.type || 'pct';
+        document.querySelector('input[name="retirementType"][value="' + retType + '"]').checked = true;
+        document.getElementById('retirementPct').style.display = retType === 'pct' ? 'block' : 'none';
+        document.getElementById('retirementDollar').style.display = retType === 'dollar' ? 'block' : 'none';
+        document.getElementById('retirementPctInput').value = appState.retirement.pct || '';
+        document.getElementById('retirementDollarInput').value = appState.retirement.dollar || '';
+        syncStateFromUI();
+        updateStep5Display();
+      } else if (n === 6) {
+        document.getElementById('food').value = appState.expenses.food || '';
+        document.getElementById('gas').value = appState.expenses.gas || '';
+        document.getElementById('entertainment').value = appState.expenses.entertainment || '';
+        document.getElementById('emergencySavings').value = appState.expenses.emergencySavings || '';
+        syncStateFromUI();
+        updateStep6Display();
+      } else if (n === 7) {
+        document.getElementById('finalReflection').value = appState.reflections.final;
+        updateStep7Display();
+      }
+    }
+
+    function toggleHousingInputs() {
+      const choice = document.querySelector('input[name="housingChoice"]:checked');
+      if (choice === null) return;
+      const isRent = choice.value === 'rent';
+      document.getElementById('housingRent').style.display = isRent ? 'block' : 'none';
+      document.getElementById('housingBuy').style.display = isRent ? 'none' : 'block';
+    }
+
+    function toggleTransportInputs() {
+      const choice = document.querySelector('input[name="transportChoice"]:checked');
+      document.getElementById('transportUber').style.display = choice?.value === 'uber' ? 'block' : 'none';
+      document.getElementById('transportCar').style.display = ['used', 'new', 'lease'].includes(choice?.value) ? 'block' : 'none';
+      document.getElementById('transportBus').style.display = choice?.value === 'bus' ? 'block' : 'none';
+    }
+
+    function toggleRetirementInputs() {
+      const type = document.querySelector('input[name="retirementType"]:checked')?.value || 'pct';
+      document.getElementById('retirementPct').style.display = type === 'pct' ? 'block' : 'none';
+      document.getElementById('retirementDollar').style.display = type === 'dollar' ? 'block' : 'none';
+    }
+
+    // ========== 7. Navigation ==========
+    function goNext() {
+      const step = appState.currentStep;
+      syncStateFromUI();
+
+      const validators = { 1: validateStep1, 2: validateStep2, 3: validateStep3, 4: validateStep4, 5: validateStep5, 6: validateStep6 };
+      const validator = validators[step];
+      if (validator) {
+        const result = validator();
+        if (!result.valid) {
+          const errEl = document.getElementById('step' + step + 'Error');
+          if (errEl) errEl.textContent = result.message;
+          return;
+        }
+      }
+
+      if (step < 7) showStep(step + 1);
+    }
+
+    function goBack() {
+      if (appState.currentStep > 1) showStep(appState.currentStep - 1);
+    }
+
+    // ========== 8. Init ==========
+    document.addEventListener('DOMContentLoaded', function() {
+      updateStep1Display();
+
+      document.querySelectorAll('input[name="housingChoice"]').forEach(r => {
+        r.addEventListener('change', function() {
+          appState.housing.choice = this.value;
+          toggleHousingInputs();
+        });
+      });
+
+      document.querySelectorAll('input[name="transportChoice"]').forEach(r => {
+        r.addEventListener('change', function() {
+          appState.transportation.choice = this.value;
+          toggleTransportInputs();
+        });
+      });
+
+      document.querySelectorAll('input[name="retirementType"]').forEach(r => {
+        r.addEventListener('change', toggleRetirementInputs);
+      });
+
+      ['rent', 'utilities', 'homePrice', 'interestRate', 'downPaymentPct', 'hoa'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', function() { syncStateFromUI(); updateStep2Display(); });
+      });
+
+      ['uberMonthly', 'carPayment', 'carInsurance', 'carGas', 'busMonthly'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', function() { syncStateFromUI(); updateStep3Display(); });
+      });
+
+      ['rentersInsurance', 'homeownersInsurance', 'autoInsurance', 'healthInsurance'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', function() { syncStateFromUI(); updateStep4Display(); });
+      });
+
+      ['retirementPctInput', 'retirementDollarInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', function() { syncStateFromUI(); updateStep5Display(); });
+      });
+
+      document.querySelectorAll('input[name="retirementChoice"]').forEach(r => {
+        r.addEventListener('change', function() { syncStateFromUI(); updateStep5Display(); });
+      });
+
+      ['food', 'gas', 'entertainment', 'emergencySavings'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', function() { syncStateFromUI(); updateStep6Display(); });
+      });
+
+      document.getElementById('housingReason').addEventListener('input', function() {
+        appState.reflections.housingReason = this.value;
+      });
+
+      document.getElementById('finalReflection').addEventListener('input', function() {
+        appState.reflections.final = this.value;
+      });
+
+      document.getElementById('back').addEventListener('click', goBack);
+      document.getElementById('next').addEventListener('click', goNext);
+    });
+  </script>
+</body>
+</html>
